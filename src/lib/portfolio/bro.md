@@ -26,7 +26,7 @@ Bro, a fast, browser agent that comfortably runs locally on a Macbook.
 
 ## Results
 
-Both agents ran Qwen3.6-35B-A3B (2-bit, served by [Splash](https://github.com/incoai/splash), the fastest Qwen-specific Apple engine, under a 12 GB cap) on an M4 Max with 36 GB, in headless Chrome, with 25 steps and 240 s per task.
+Both agents ran Qwen3.6-35B-A3B (2-bit, served by [Splash](https://github.com/incoai/splash), the fastest Qwen-specific Apple engine, under a 12 GB cap) on an M4 Max with 36 GB, in headless Chrome, with 25 steps and 240 s caps per task.
 
 ### Emergence WebVoyager (all 535 tasks)
 
@@ -39,12 +39,13 @@ Judged by Gemini 2.5 Flash against each task's success criteria.
 
 - On the 116 tasks both solved, browser-use took a median 3.4x as long.
 - Bro leads on 10 of 15 sites; without Cambridge Dictionary (where Cloudflare blocks Bro), the score is 236/500 against 187/500.
-- On the 385 tasks the harness was never tuned on, the gap holds: 172 against 154, at a median 46.2 s against 106.6 s.
 - For reference, the frontier agent (OpenAI's Operator) scores 69% at a median 93 s per task.
+
+---
 
 ### Online-Mind2Web (all 300 tasks, 147 live sites)
 
-Many of these are action tasks (filter, add to cart, set a store) rather than lookups, and neither harness was tuned on any of these sites. Scored by the official WebJudge prompts (GPT-6 Luna) from each run's action history and one screenshot per action.
+Scored by the official WebJudge prompts (GPT-6 Luna) from each run's action history and one screenshot per action.
 
 | | passed | median per task | median on a passed task | passed within 30 / 60 / 120 s | all 300 tasks |
 |---|---|---|---|---|---|
@@ -53,6 +54,8 @@ Many of these are action tasks (filter, add to cart, set a store) rather than lo
 
 - By difficulty (80 easy / 141 medium / 79 hard): Bro passes 35 / 29 / 4, against 21 / 11 / 3 for browser-use.
 - On the 21 tasks both passed, browser-use took a median 5.9x as long.
+
+---
 
 ### Ablations on a 150-task Emergence WebVoyager slice
 
@@ -66,7 +69,8 @@ On the first 10 tasks per site (a fixed slice of the 535 above), I also tested B
 | browser-use 1.0.3, thinking off | 48 / 150 | 99.6 s | 96.2 s | 1 / 5 / 38 | 4.5 h |
 
 - Turning browser-use's thinking off saved only 12% of its time and cost 5 tasks, showing the speed difference comes from the harness design rather than reasoning.
-- Screenshot checks gained 4 tasks on this slice at no cost in total time, though +4 of 150 is within night-to-night noise.
+
+---
 
 <figure>
 <video controls playsinline preload="metadata" src="/bro/booking.mp4">Bro and browser-use side by side on the same Booking.com task.</video>
