@@ -81,14 +81,12 @@ On the first 10 tasks per site (a fixed slice of the 535 above), I also tested B
 
 ## How I did it
 
-Per step, Bro reads ~2,000 tokens and writes ~41, against ~7,300 and ~178 for browser-use. These are the improvements I made over browser-use:
+Every step, Bro reads ~2,000 tokens and writes ~41, against ~7,300 and ~178 for browser-use. Here are some improvements I made to Bro's harness to beat browser-use:
 
-- One-line actions: `click 12`, `type 7 "lasagna"`, `scroll down`, `done "..."`, up to three per turn. No JSON, code, or reasoning tokens.
-- Fast page structure view-capture: One JavaScript pass collects the visible text in reading order and the interactive elements with stable ids; new elements are starred.
-- A feedback loop that saves steps: Every action is checked for its effect. Elements that do nothing twice disappear, two stalled steps trigger a replan, and four return to the start page.
-- Event-based settling: Wait for the DOM and network to go quiet, usually under 100 ms, instead of fixed sleep.
-- Browser plumbing: One reused Chrome tab, ads and trackers blocked, and clicks on overlays retried.
-- Passing the model a screenshot at the end to verify completion, and after two steps of being stuck on an unchanged page. I opted not to pass screenshots per step because it would add ~3600 tokens per image, which would slow down the model.
+- Bro uses shorter, one-line actions: `click 12`, `type 7 "lasagna"`, `scroll down`, `done "..."`, with up to three per turn. It doesn't use JSON, code, or reasoning tokens to maximize speed.
+- Bro opts for a classic JavaScript pass to collect the visible text in reading order and the interactive elements with  ids. New elements are starred with astrics.
+- Bro has a stateful feedback loop that checks every action for its effect. Elements that do nothing twice disappear from model state, two stalled steps trigger the model to replan, and four failures return Bro to the start page.
+- Bro passes the model a screenshot at the end to verify completion, and after two steps of being stuck on an unchanged page. I opted not to pass screenshots per step because it would add ~3600 tokens per image, which would slow down the model.
 
 ## Works while you work
 
