@@ -1,8 +1,8 @@
 <script lang="ts">
   import { dev } from "$app/environment";
-  import { marked } from "marked";
   import { onMount, tick, type Snippet } from "svelte";
   import { serializeBlock } from "$lib/html-to-markdown";
+  import { lexMarkdown, parseMarkdown, prepareMarkdown } from "$lib/markdown";
 
   /**
    * Local-only INLINE editor: click "edit inline", then click any rendered
@@ -61,12 +61,17 @@
   /** Raw top-level markdown blocks for one segment, aligned with rendered DOM blocks. */
   function alignedRaws(part: string, domCount: number): (string | null)[] {
     try {
-      const tokens = marked.lexer(part).filter((t) => t.type !== "space");
+      const tokens = lexMarkdown(part).filter((t) => t.type !== "space");
       if (tokens.length !== domCount) return Array(domCount).fill(null);
       return tokens.map((t) => ("raw" in t && typeof t.raw === "string" ? t.raw.replace(/\s+$/, "") : null));
     } catch {
       return Array(domCount).fill(null);
     }
+  }
+
+  /** Snapshot used to tell whether a block was edited. innerHTML is empty for <img>. */
+  function blockSnapshot(el: HTMLElement): string {
+    return el.outerHTML;
   }
 
   const proseSegments = () =>
@@ -114,7 +119,7 @@
       blocks.forEach((block, bi) => {
         const id = `${si}:${bi}`;
         block.dataset.inlineId = id;
-        baseline.set(id, { html: block.innerHTML, raw: raws[bi] ?? null });
+        baseline.set(id, { html: blockSnapshot(block), raw: raws[bi] ?? null });
       });
     });
   }
@@ -126,7 +131,7 @@
   function serializeUnit(el: HTMLElement): string {
     const id = el.dataset.inlineId;
     const base = id ? baseline.get(id) : undefined;
-    if (base?.raw != null && el.innerHTML === base.html) return base.raw;
+    if (base?.raw != null && blockSnapshot(el) === base.html) return base.raw;
     return serializeBlock(el);
   }
 
@@ -237,7 +242,7 @@
     const { mdParts } = splitSource(draft.content);
     const nonEmptyParts = mdParts.filter((p) => p.trim());
     proseSegments().forEach((seg, si) => {
-      seg.innerHTML = marked.parse(nonEmptyParts[si] ?? "") as string;
+      seg.innerHTML = parseMarkdown(nonEmptyParts[si] ?? "");
     });
     setupEditable(draft.content);
   }
@@ -258,7 +263,12 @@
         const data = await res.json();
         fDate = data.date;
         fSummary = data.summary;
-        diskJson = JSON.stringify({ title: data.title, date: data.date, summary: data.summary, content: data.content });
+        diskJson = JSON.stringify({
+          title: data.title,
+          date: data.date,
+          summary: data.summary,
+          content: prepareMarkdown(data.content)
+        });
       }
     } catch { /* fall back to rendered values */ }
     editing = true;

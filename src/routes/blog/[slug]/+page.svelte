@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { PageData } from "./$types";
-  import { marked } from "marked";
+  import { parseMarkdown } from "$lib/markdown";
   import { dev } from "$app/environment";
   import { onMount } from "svelte";
 
   let { data }: { data: PageData } = $props();
 
-  const html = $derived(marked.parse(data.post.content) as string);
+  const html = $derived(parseMarkdown(data.post.content));
 
   // Dev-only editor: dynamically imported only under `vite dev`, so the
   // editor component is not part of the production page at all (and its

@@ -128,7 +128,11 @@ function collect(nodes: Iterable<Node>, marks: Marks, segs: Seg[]) {
       continue;
     }
     if (el.tagName === "IMG") {
-      pushSeg(segs, `![${el.getAttribute("alt") ?? ""}](${el.getAttribute("src") ?? ""})`, marks);
+      pushSeg(segs, serializeImg(el), marks);
+      continue;
+    }
+    if (el.tagName === "VIDEO") {
+      pushSeg(segs, serializeVideo(el), marks);
       continue;
     }
     if (el.tagName === "CODE") {
@@ -161,7 +165,8 @@ export function serializeInline(node: Node): string {
   if (node.nodeType !== Node.ELEMENT_NODE) return "";
   const el = node as HTMLElement;
   if (el.tagName === "BR") return "\n";
-  if (el.tagName === "IMG") return `![${el.getAttribute("alt") ?? ""}](${el.getAttribute("src") ?? ""})`;
+  if (el.tagName === "IMG") return serializeImg(el);
+  if (el.tagName === "VIDEO") return serializeVideo(el);
   if (el.tagName === "CODE") {
     const t = el.textContent ?? "";
     return t.includes("`") ? `\`\`${t}\`\`` : `\`${t}\``;
@@ -208,6 +213,23 @@ function serializeTable(table: HTMLElement): string {
   return [head, sep, ...body].map((r) => `| ${r.join(" | ")} |`).join("\n");
 }
 
+function serializeImg(img: HTMLElement): string {
+  const src = img.getAttribute("src") ?? "";
+  const alt = img.getAttribute("alt") ?? "";
+  return `<img src="${src}" alt="${alt}" />`;
+}
+
+function serializeVideo(video: HTMLElement): string {
+  const attrs: string[] = [];
+  if (video.hasAttribute("controls")) attrs.push("controls");
+  if (video.hasAttribute("playsinline")) attrs.push("playsinline");
+  const preload = video.getAttribute("preload");
+  if (preload) attrs.push(`preload="${preload}"`);
+  const src = video.getAttribute("src");
+  if (src) attrs.push(`src="${src}"`);
+  return `<video ${attrs.join(" ")}>${(video.textContent ?? "").trim()}</video>`;
+}
+
 function serializeFigure(figure: HTMLElement): string {
   const cls = figure.getAttribute("class");
   // The interactive portfolio figures (episode/excavator/splat) are Svelte
@@ -219,16 +241,9 @@ function serializeFigure(figure: HTMLElement): string {
   const caption = figure.querySelector("figcaption");
   const parts: string[] = [cls ? `<figure class="${cls}">` : "<figure>"];
   if (video) {
-    const attrs: string[] = [];
-    if (video.hasAttribute("controls")) attrs.push("controls");
-    if (video.hasAttribute("playsinline")) attrs.push("playsinline");
-    const preload = video.getAttribute("preload");
-    if (preload) attrs.push(`preload="${preload}"`);
-    const src = video.getAttribute("src");
-    if (src) attrs.push(`src="${src}"`);
-    parts.push(`<video ${attrs.join(" ")}>${(video.textContent ?? "").trim()}</video>`);
+    parts.push(serializeVideo(video));
   } else if (img) {
-    parts.push(`<img src="${img.getAttribute("src") ?? ""}" alt="${img.getAttribute("alt") ?? ""}">`);
+    parts.push(serializeImg(img));
   }
   if (caption) parts.push(`<figcaption>${inlineText(caption)}</figcaption>`);
   parts.push("</figure>");
@@ -263,6 +278,8 @@ export function serializeBlock(el: HTMLElement): string {
     }
     case "TABLE": return serializeTable(el);
     case "FIGURE": return serializeFigure(el);
+    case "IMG": return serializeImg(el);
+    case "VIDEO": return serializeVideo(el);
     case "DIV":
       return [...el.children].map((c) => serializeBlock(c as HTMLElement)).filter(Boolean).join("\n\n") || inlineText(el);
     default:

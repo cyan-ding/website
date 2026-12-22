@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { PageData } from "./$types";
-  import { marked } from "marked";
+  import { parseMarkdown } from "$lib/markdown";
   import EpisodeFrame from "$lib/components/portfolio/EpisodeFrame.svelte";
   import ExcavatorFrame from "$lib/components/portfolio/ExcavatorFrame.svelte";
   import SplatFrame from "$lib/components/portfolio/SplatFrame.svelte";
@@ -37,7 +37,7 @@
 
       const markdown = parts[i].trim();
       if (!markdown) continue;
-      segments.push({ kind: "md", html: marked.parse(markdown) as string });
+      segments.push({ kind: "md", html: parseMarkdown(markdown) });
     }
 
     return segments;
