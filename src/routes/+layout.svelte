@@ -44,6 +44,20 @@
 {@render children()}
 
 <style>
+  :global(body) {
+    margin: 0;
+    background: #faf8f4;
+    color: #202020;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  }
+
+  :global(code),
+  :global(pre),
+  :global(kbd),
+  :global(samp) {
+    font-family: inherit;
+  }
+
   .site-nav {
     position: fixed;
     top: 0;

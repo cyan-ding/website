@@ -61,7 +61,8 @@
   .quote-text {
     margin: 0 0 0.5rem;
     color: #363636;
-    font-style: italic;
+    font-style: oblique 14deg;
+    font-synthesis: style;
   }
 
   .quote-attr {
@@ -78,7 +79,8 @@
   }
 
   .source {
-    font-style: italic;
+    font-style: oblique 14deg;
+    font-synthesis: style;
     opacity: 0.8;
   }
 

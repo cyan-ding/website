@@ -98,7 +98,8 @@
     margin: 0.15rem 0 0.38rem;
     font-size: 1rem;
     font-weight: 500;
-    font-style: italic;
+    font-style: oblique 14deg;
+    font-synthesis: style;
   }
 
   .author,

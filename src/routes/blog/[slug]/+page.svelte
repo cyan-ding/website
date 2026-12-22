@@ -126,6 +126,7 @@
   }
 
   .prose :global(code) {
+    font-family: inherit;
     font-size: 0.82em;
     background: rgba(0, 0, 0, 0.04);
     padding: 0.15em 0.35em;
@@ -133,6 +134,7 @@
   }
 
   .prose :global(pre) {
+    font-family: inherit;
     background: rgba(0, 0, 0, 0.03);
     padding: 1rem 1.2rem;
     border-radius: 5px;
@@ -167,6 +169,7 @@
     max-width: 100%;
     border-radius: 4px;
     margin: 1rem 0;
+    background: #faf8f4;
   }
 
   .prose :global(hr) {
